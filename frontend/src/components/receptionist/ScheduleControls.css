@@ -1,0 +1,151 @@
+.schedule-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  margin-bottom: 1.5rem;
+}
+
+.schedule-controls__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  flex: 1;
+}
+
+.control-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 220px;
+}
+
+.control-field__label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.control-select,
+.control-input {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-ivory-soft);
+  color: var(--color-charcoal);
+  font-size: 0.92rem;
+}
+
+.control-select:focus,
+.control-input:focus {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 1px;
+}
+
+.date-control-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.quick-day-btn {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quick-day-btn:hover {
+  border-color: var(--color-forest);
+  color: var(--color-forest);
+}
+
+.quick-day-btn--active {
+  background-color: var(--color-sage-tint);
+  border-color: var(--color-forest);
+  color: var(--color-forest);
+}
+
+.schedule-controls__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.checkbox-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  color: var(--color-charcoal);
+  cursor: pointer;
+}
+
+.checkbox-toggle input {
+  accent-color: var(--color-forest);
+  width: 16px;
+  height: 16px;
+}
+
+.count-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-ivory);
+}
+
+.count-badge__num {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--color-forest);
+  line-height: 1;
+}
+
+.count-badge__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.btn-compact {
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@media (max-width: 640px) {
+  .control-field {
+    width: 100%;
+  }
+
+  .date-control-row {
+    flex-wrap: wrap;
+  }
+}

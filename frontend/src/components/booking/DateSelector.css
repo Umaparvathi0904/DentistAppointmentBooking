@@ -1,0 +1,139 @@
+.date-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.date-selector__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.date-selector__hint {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.date-selector__schedule-note {
+  margin-top: 0.25rem;
+  font-size: 0.88rem;
+  color: var(--color-forest);
+}
+
+.date-input-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.date-input-wrap__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+}
+
+.date-input {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  color: var(--color-charcoal);
+  font-size: 0.92rem;
+}
+
+.date-input:focus {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 1px;
+}
+
+.date-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 0.65rem;
+}
+
+.date-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.75rem 0.45rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.date-tile:hover {
+  border-color: var(--color-forest);
+}
+
+.date-tile--off {
+  background-color: var(--color-ivory-soft);
+  color: var(--color-muted);
+  border-style: dashed;
+}
+
+.date-tile--selected {
+  background-color: var(--color-forest);
+  border-color: var(--color-forest);
+  border-style: solid;
+  color: var(--color-white);
+}
+
+.date-tile__weekday {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.82;
+}
+
+.date-tile__num {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 0.15rem 0;
+}
+
+.date-tile__month {
+  font-size: 0.76rem;
+  opacity: 0.82;
+}
+
+.date-tile__status {
+  margin-top: 0.35rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.12rem 0.4rem;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-sage-tint);
+  color: var(--color-forest);
+}
+
+.date-tile--off .date-tile__status {
+  background-color: var(--color-terracotta-tint);
+  color: var(--color-terracotta);
+}
+
+.date-tile--selected .date-tile__status {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: var(--color-white);
+}
+
+@media (max-width: 520px) {
+  .date-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

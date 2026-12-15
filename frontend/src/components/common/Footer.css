@@ -1,0 +1,28 @@
+.site-footer {
+  margin-top: 5rem;
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-ivory-soft);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 2rem;
+  padding-bottom: 2.25rem;
+}
+
+.site-footer__brand {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--color-forest);
+}
+
+.site-footer__meta,
+.site-footer__note {
+  font-size: 0.84rem;
+  color: var(--color-muted);
+}

@@ -1,0 +1,117 @@
+.patient-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.patient-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.form-field__label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-forest);
+}
+
+.form-field__label span {
+  color: var(--color-terracotta);
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.78rem 0.95rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  color: var(--color-charcoal);
+  transition: border-color var(--transition-fast);
+}
+
+.form-input:focus {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 1px;
+}
+
+.form-input--error {
+  border-color: var(--color-danger);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+
+.phone-input-group {
+  display: flex;
+  align-items: stretch;
+}
+
+.phone-input-group__prefix {
+  display: grid;
+  place-items: center;
+  padding: 0 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-right: none;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  background-color: var(--color-ivory-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.phone-input-group__input {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.form-field__error {
+  font-size: 0.82rem;
+  color: var(--color-danger);
+}
+
+.quick-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.quick-reason-chip {
+  padding: 0.32rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-ivory-soft);
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.quick-reason-chip:hover {
+  border-color: var(--color-forest);
+  color: var(--color-forest);
+}
+
+.quick-reason-chip--active {
+  background-color: var(--color-sage-tint);
+  border-color: var(--color-forest);
+  color: var(--color-forest);
+  font-weight: 600;
+}
+
+@media (max-width: 680px) {
+  .patient-form__row {
+    grid-template-columns: 1fr;
+  }
+}
