@@ -18,7 +18,7 @@ async function getAppointmentAvailability(req, res, next) {
 async function bookAppointment(req, res, next) {
   try {
     const payload = req.validated.body;
-    const result = await createAppointment(payload);
+    const result = await createAppointment(payload, { userId: req.user._id });
     res.status(201).json(result);
   } catch (err) {
     next(err);

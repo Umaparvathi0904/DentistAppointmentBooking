@@ -7,7 +7,7 @@ const {
   cancelExistingAppointment,
 } = require('../controllers/appointmentController');
 const { validateRequest } = require('../middleware/validationMiddleware');
-const { requireStaffAuth } = require('../middleware/authMiddleware');
+const { requireStaffAuth, requirePatientAuth } = require('../middleware/authMiddleware');
 const {
   validateAvailabilityQuery,
   validateDayScheduleQuery,
@@ -39,6 +39,7 @@ router.get(
 
 router.post(
   '/',
+  requirePatientAuth,
   bookingLimiter,
   validateRequest(validateCreateAppointment, 'body'),
   bookAppointment

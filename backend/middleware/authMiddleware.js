@@ -1,5 +1,7 @@
 const crypto = require('crypto');
+const User = require('../models/User');
 const AppError = require('../utils/AppError');
+const { verifyAccessToken } = require('../utils/tokenUtils');
 
 function timingSafeEqualString(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') {
@@ -66,4 +68,74 @@ function requireStaffAuth(req, _res, next) {
   return next();
 }
 
-module.exports = { requireStaffAuth };
+function extractBearerToken(req) {
+  const authHeader = req.get('authorization');
+  if (authHeader && authHeader.toLowerCase().startsWith('bearer ')) {
+    return authHeader.slice(7).trim();
+  }
+  return '';
+}
+
+/**
+ * Authenticates a user via short-lived Bearer JWT access token
+ * and enforces role authorization on the backend.
+ */
+function createAuthMiddleware({ allowedRoles = ['PATIENT'], UserModel = User } = {}) {
+  return async (req, _res, next) => {
+    try {
+      const token = extractBearerToken(req);
+      if (!token) {
+        return next(
+          new AppError(
+            'Authentication required. Please log in to continue.',
+            401,
+            'UNAUTHENTICATED'
+          )
+        );
+      }
+
+      const decoded = verifyAccessToken(token);
+      const user = await UserModel.findById(decoded.sub).lean();
+
+      if (!user || !user.isActive) {
+        return next(
+          new AppError(
+            'Account not found or inactive. Please log in again.',
+            401,
+            'UNAUTHENTICATED'
+          )
+        );
+      }
+
+      if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
+        return next(
+          new AppError(
+            'You do not have permission to access this resource.',
+            403,
+            'FORBIDDEN_ROLE'
+          )
+        );
+      }
+
+      req.user = {
+        _id: String(user._id),
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        isActive: user.isActive,
+      };
+      return next();
+    } catch (err) {
+      return next(err);
+    }
+  };
+}
+
+const requirePatientAuth = createAuthMiddleware({ allowedRoles: ['PATIENT'] });
+
+module.exports = {
+  requireStaffAuth,
+  requirePatientAuth,
+  createAuthMiddleware,
+};

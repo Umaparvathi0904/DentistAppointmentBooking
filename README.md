@@ -16,8 +16,9 @@ Aranya Dental Studio replaces manual phone-register scheduling for a clinic with
 - **Per-Dentist Working Schedules**: Each dentist has independently configurable working days (`MONDAY`–`SUNDAY`) and session hours.
 - **Clinic-Local Timezone (`Asia/Kolkata`)**: All date boundaries (today through +14 days) and same-day past-slot cutoffs are enforced against `Asia/Kolkata` on the backend.
 - **Database-Level Concurrency Protection**: Uses a MongoDB partial unique index on `{ dentistId, appointmentDate, startTime }` where `status: 'BOOKED'` to prevent simultaneous double-booking (`E11000` → `409 Conflict`), while allowing cancelled slots to be booked again.
-- **Receptionist Portal (`/reception`)**: Filter daily appointments by dentist and date, view chronological rows, confirm cancellations via an accessible modal, and immediately reopen cancelled slots.
-- **Production Security**: Helmet HTTP headers, strict origin-based CORS, API & booking rate limiting, NoSQL operator sanitization, centralized error handling (no stack traces in production), and extensible staff access key protection (`STAFF_ACCESS_KEY`).
+- **Patient Accounts & Personal Dashboard**: Secure patient signup/login with bcrypt password hashing, short-lived in-memory JWT access tokens, rotating `HttpOnly` refresh-token cookies, personal appointment summary (`Upcoming`, `Past`, `Cancelled`), self-service cancellation for eligible appointments, and profile editing.
+- **Receptionist Portal (`/reception`)**: Filter daily appointments by dentist and date, view chronological rows, confirm cancellations via an accessible modal, and immediately reopen cancelled slots. Legacy appointments without a `userId` remain fully visible to receptionists.
+- **Production Security**: Helmet HTTP headers, strict origin-based CORS with `credentials: true`, CSRF header & origin checks on cookie-auth routes, API/auth/booking rate limiting, NoSQL operator sanitization, centralized error handling (no stack traces in production), and extensible RBAC (`PATIENT` vs `RECEPTIONIST`).
 
 ---
 
@@ -38,6 +39,9 @@ dental-clinic/
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
+│   │   │   ├── auth/
+│   │   │   │   ├── ProtectedRoute.jsx
+│   │   │   │   └── RoleProtectedRoute.jsx
 │   │   │   ├── booking/
 │   │   │   │   ├── BookingConfirmation.jsx
 │   │   │   │   ├── BookingSummary.jsx
@@ -48,17 +52,30 @@ dental-clinic/
 │   │   │   │   └── StepIndicator.jsx
 │   │   │   ├── common/
 │   │   │   │   ├── ConfirmDialog.jsx
+│   │   │   │   ├── ConfirmationModal.jsx
 │   │   │   │   ├── Footer.jsx
-│   │   │   │   └── Header.jsx
+│   │   │   │   ├── Header.jsx
+│   │   │   │   └── StateFeedback.jsx
+│   │   │   ├── patient/
+│   │   │   │   ├── AppointmentCard.jsx
+│   │   │   │   └── PatientNavbar.jsx
 │   │   │   └── receptionist/
 │   │   │       ├── AppointmentList.jsx
 │   │   │       ├── ScheduleControls.jsx
 │   │   │       └── StaffAccessGate.jsx
+│   │   ├── context/
+│   │   │   └── AuthContext.jsx
 │   │   ├── hooks/
 │   │   │   └── useDentists.js
 │   │   ├── pages/
 │   │   │   ├── BookingPage.jsx
-│   │   │   └── ReceptionPage.jsx
+│   │   │   ├── LandingPage.jsx
+│   │   │   ├── LoginPage.jsx
+│   │   │   ├── MyAppointmentsPage.jsx
+│   │   │   ├── PatientDashboardPage.jsx
+│   │   │   ├── ProfilePage.jsx
+│   │   │   ├── ReceptionPage.jsx
+│   │   │   └── SignupPage.jsx
 │   │   ├── services/
 │   │   │   └── api.js
 │   │   ├── styles/
@@ -67,6 +84,8 @@ dental-clinic/
 │   │   │   └── dateFormat.js
 │   │   ├── App.jsx
 │   │   └── main.jsx
+│   ├── tests/
+│   │   └── dateFormat.test.js
 │   ├── .env.example
 │   ├── index.html
 │   ├── package.json
@@ -78,35 +97,47 @@ dental-clinic/
 │   │   └── db.js
 │   ├── controllers/
 │   │   ├── appointmentController.js
-│   │   └── dentistController.js
+│   │   ├── authController.js
+│   │   ├── dentistController.js
+│   │   └── patientController.js
 │   ├── middleware/
 │   │   ├── authMiddleware.js
+│   │   ├── csrfMiddleware.js
 │   │   ├── errorMiddleware.js
 │   │   ├── sanitizeMiddleware.js
 │   │   └── validationMiddleware.js
 │   ├── models/
 │   │   ├── Appointment.js
-│   │   └── Dentist.js
+│   │   ├── Dentist.js
+│   │   └── User.js
 │   ├── routes/
 │   │   ├── appointmentRoutes.js
-│   │   └── dentistRoutes.js
+│   │   ├── authRoutes.js
+│   │   ├── dentistRoutes.js
+│   │   └── patientRoutes.js
 │   ├── scripts/
 │   │   └── seedDentists.js
 │   ├── services/
+│   │   ├── authService.js
 │   │   ├── availabilityService.js
-│   │   └── bookingService.js
+│   │   ├── bookingService.js
+│   │   └── patientService.js
 │   ├── tests/
 │   │   ├── helpers/inMemoryModels.js
 │   │   ├── api.test.js
+│   │   ├── auth.test.js
 │   │   ├── availability.test.js
 │   │   ├── booking.test.js
-│   │   └── cancellation.test.js
+│   │   ├── cancellation.test.js
+│   │   └── patient.test.js
 │   ├── utils/
 │   │   ├── AppError.js
 │   │   ├── dateUtils.js
-│   │   └── slotUtils.js
+│   │   ├── slotUtils.js
+│   │   └── tokenUtils.js
 │   ├── validators/
-│   │   └── appointmentValidator.js
+│   │   ├── appointmentValidator.js
+│   │   └── authValidator.js
 │   ├── .env.example
 │   ├── app.js
 │   ├── package.json
@@ -133,8 +164,20 @@ dental-clinic/
 - `isActive`: Boolean (default `true`)
 - `createdAt`, `updatedAt`: Date
 
+### `User` (`users` collection)
+
+- `name`: String (2–100 chars, required)
+- `email`: String (unique lowercase index `unique_user_email`, required)
+- `phone`: String (10-digit Indian mobile `/^[6-9]\d{9}$/`, required)
+- `password`: String (bcrypt hashed, `select: false`, required)
+- `role`: `'PATIENT' | 'RECEPTIONIST'` (default `'PATIENT'`; public signup enforces `'PATIENT'`)
+- `isActive`: Boolean (default `true`)
+- `refreshTokens`: Array of `{ tokenHash, expiresAt, createdAt }` (`select: false`, capped at 5 sessions)
+- `createdAt`, `updatedAt`: Date
+
 ### `Appointment` (`appointments` collection)
 
+- `userId`: ObjectId (ref `User`, optional/`null` for backward compatibility with legacy bookings)
 - `dentistId`: ObjectId (ref `Dentist`, required)
 - `patientName`: String (2–100 chars, required)
 - `phone`: String (10-digit Indian mobile `/^[6-9]\d{9}$/`, required)
@@ -147,11 +190,15 @@ dental-clinic/
 
 **Indexes on `appointments`:**
 - Query index: `{ dentistId: 1, appointmentDate: 1, status: 1, startTime: 1 }`
+- Patient history index: `{ userId: 1, appointmentDate: -1, startTime: -1 }`
 - Partial unique index (`unique_active_appointment_slot`):
   ```js
   { dentistId: 1, appointmentDate: 1, startTime: 1 }
   // unique: true, partialFilterExpression: { status: 'BOOKED' }
   ```
+
+**Legacy Appointment Migration Strategy:**
+Historical appointments created prior to patient accounts have `userId: null` and remain intact and visible to receptionists. They are never auto-claimed by phone/email at signup (which could leak another person's visit if a phone number changed hands). If a clinic later wants to link legacy records, run an audited staff script or OTP-verified phone-claim endpoint that checks `phone` + verified SMS OTP before setting `userId`.
 
 ---
 
@@ -290,6 +337,17 @@ Error codes: `400` invalid input/date/slot, `404` unavailable dentist, `409` slo
 }
 ```
 
+### Patient Authentication & Portal Endpoints
+- `POST /api/auth/signup`: Registers a `PATIENT`, hashes password, issues short-lived access token + `HttpOnly` refresh cookie.
+- `POST /api/auth/login`: Authenticates patient email/password and rotates refresh session.
+- `POST /api/auth/refresh`: *(CSRF-protected)* Rotates `HttpOnly` refresh cookie and issues a fresh JWT access token.
+- `POST /api/auth/logout`: *(CSRF-protected)* Revokes the active refresh token hash and clears cookie.
+- `GET /api/auth/me`: *(Patient JWT)* Returns authenticated patient profile.
+- `GET /api/users/me/appointments`: *(Patient JWT)* Returns `{ summary, upcoming, past, cancelled }` scoped strictly to `req.user._id`.
+- `GET /api/users/me/appointments/:id`: *(Patient JWT)* Returns a single owned appointment (`404` for non-owned records).
+- `PATCH /api/users/me/appointments/:id/cancel`: *(Patient JWT)* Atomically cancels an eligible upcoming owned appointment (`BOOKED` -> `CANCELLED`) and reopens the slot.
+- `GET /api/users/me/profile` / `PATCH /api/users/me/profile`: *(Patient JWT)* Reads or updates `name` and `phone` (rejects privileged fields).
+
 ### Utility Endpoints
 - `GET /api/health`: Returns service health, DB connection state, and clinic timezone.
 - `GET /api/staff/verify`: Verifies staff access key when `STAFF_ACCESS_KEY` is enabled.
@@ -307,8 +365,11 @@ FRONTEND_URL=http://localhost:5173
 NODE_ENV=development
 CLINIC_TIMEZONE=Asia/Kolkata
 STAFF_ACCESS_KEY=
+JWT_ACCESS_SECRET=
+JWT_REFRESH_SECRET=
+JWT_ACCESS_EXPIRES_IN=15m
 ```
-> **Note on `STAFF_ACCESS_KEY`**: Leave empty during local development for immediate access to `/reception`. In `production`, `STAFF_ACCESS_KEY` **must** be set; the backend fails closed (`503`) if omitted so patient data is never exposed publicly without authorization.
+> **Note on Production Secrets**: In `production`, `STAFF_ACCESS_KEY` and `JWT_ACCESS_SECRET` **must** be set (plus `JWT_REFRESH_SECRET` for HMAC hashing refresh tokens); the backend fails closed if omitted.
 
 ### Frontend (`frontend/.env`)
 Copy `frontend/.env.example` to `frontend/.env`:
@@ -395,9 +456,10 @@ Covers:
 - Atomic cancellation, duplicate cancellation rejection, and slot reopening
 - HTTP route validation, NoSQL key sanitization, and staff authorization middleware
 
-To verify the frontend production bundle:
+To verify frontend unit tests and production bundle:
 ```bash
 cd frontend
+npm test
 npm run build
 ```
 
@@ -425,7 +487,11 @@ npm run build
    - `MONGODB_URI=<your-atlas-connection-string>`
    - `FRONTEND_URL=https://<your-vercel-app>.vercel.app`
    - `STAFF_ACCESS_KEY=<strong-random-receptionist-passkey>`
+   - `JWT_ACCESS_SECRET=<strong-random-jwt-secret>`
+   - `JWT_REFRESH_SECRET=<strong-random-refresh-secret>`
+   - `JWT_ACCESS_EXPIRES_IN=15m`
 6. After the first deploy, run `npm run seed` via Render Shell (or locally pointing `MONGODB_URI` to Atlas) to seed the dentists.
+7. Cross-origin cookie note: In `production` (`NODE_ENV=production`), refresh cookies are issued with `HttpOnly; Secure; SameSite=None` so HTTPS Vercel ↔ Render requests authenticate cleanly.
 
 ---
 
@@ -433,7 +499,7 @@ npm run build
 
 - Staff authentication uses a shared `STAFF_ACCESS_KEY` rather than individual staff accounts/JWTs (designed in `authMiddleware.js` so full RBAC/JWT can drop in without restructuring).
 - Automated backend tests use an in-memory index-enforcing harness (`tests/helpers/inMemoryModels.js`) rather than spinning up a live MongoDB binary so tests run cleanly in offline/CI environments.
-- Patients cancel appointments through the clinic receptionist rather than a self-service OTP cancellation link.
+- Historical appointments booked before patient authentication have `userId: null` and remain managed through the receptionist portal rather than being auto-linked without phone OTP verification.
 
 ---
 

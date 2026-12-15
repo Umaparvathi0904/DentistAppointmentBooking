@@ -17,3 +17,9 @@ services:
         sync: false
       - key: STAFF_ACCESS_KEY
         sync: false
+      - key: JWT_ACCESS_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: JWT_ACCESS_EXPIRES_IN
+        value: 15m

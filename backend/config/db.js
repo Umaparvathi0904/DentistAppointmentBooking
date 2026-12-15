@@ -2,6 +2,7 @@ const dns = require('dns');
 const mongoose = require('mongoose');
 const Dentist = require('../models/Dentist');
 const Appointment = require('../models/Appointment');
+const User = require('../models/User');
 
 /**
  * On some Windows setups, Node's c-ares resolver defaults to loopback ['127.0.0.1'],
@@ -46,7 +47,11 @@ async function connectDB() {
   });
 
   // Guarantee unique partial index and query indexes are built before accepting requests
-  await Promise.all([Dentist.syncIndexes(), Appointment.syncIndexes()]);
+  await Promise.all([
+    Dentist.syncIndexes(),
+    Appointment.syncIndexes(),
+    User.syncIndexes(),
+  ]);
 
   return mongoose.connection;
 }

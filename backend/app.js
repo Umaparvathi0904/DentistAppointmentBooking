@@ -2,10 +2,13 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const cookieParser = require('cookie-parser');
 const mongoose = require('mongoose');
 
 const dentistRoutes = require('./routes/dentistRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
+const authRoutes = require('./routes/authRoutes');
+const patientRoutes = require('./routes/patientRoutes');
 const { sanitizeRequest } = require('./middleware/sanitizeMiddleware');
 const { requireStaffAuth } = require('./middleware/authMiddleware');
 const { notFoundHandler, errorHandler } = require('./middleware/errorMiddleware');
@@ -50,8 +53,15 @@ app.use(
 
       return callback(new AppError('Origin not allowed by CORS policy.', 403, 'CORS_FORBIDDEN'));
     },
+    credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'x-staff-key'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'x-staff-key',
+      'x-clinic-client',
+      'x-requested-with',
+    ],
   })
 );
 
@@ -73,6 +83,7 @@ app.use(
 );
 
 app.use(express.json({ limit: '16kb' }));
+app.use(cookieParser());
 app.use(sanitizeRequest);
 
 // Health check endpoint for Render & uptime monitoring
@@ -97,6 +108,8 @@ app.get('/api/staff/verify', requireStaffAuth, (req, res) => {
 });
 
 // Primary REST API routes
+app.use('/api/auth', authRoutes);
+app.use('/api/users', patientRoutes);
 app.use('/api/dentists', dentistRoutes);
 app.use('/api/appointments', appointmentRoutes);
 

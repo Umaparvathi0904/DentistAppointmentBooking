@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ArrowDown, ArrowRight, CheckCircle2, Clock, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useDentists } from '../hooks/useDentists';
 import {
   bookAppointment,
@@ -19,12 +21,6 @@ import { PatientDetailsForm } from '../components/booking/PatientDetailsForm';
 import { BookingSummary } from '../components/booking/BookingSummary';
 import { BookingConfirmation } from '../components/booking/BookingConfirmation';
 import './BookingPage.css';
-
-const INITIAL_PATIENT = {
-  patientName: '',
-  phone: '',
-  reason: '',
-};
 
 function validateField(name, value) {
   const trimmed = (value || '').trim();
@@ -46,22 +42,45 @@ function validateField(name, value) {
 
 export function BookingPage() {
   const bookingSectionRef = useRef(null);
+  const location = useLocation();
+  const { user } = useAuth();
+  const prefill = location.state?.prefillBooking || null;
+
   const { dentists, loading: dentistsLoading, error: dentistsError, reload: reloadDentists } =
     useDentists();
 
-  const [currentStep, setCurrentStep] = useState(1);
-  const [maxCompletedStep, setMaxCompletedStep] = useState(0);
+  const initialStep = prefill?.slot ? 4 : prefill?.dentist ? 3 : 1;
+  const initialMaxStep = prefill?.slot ? 3 : prefill?.dentist ? 2 : 0;
 
-  const [selectedDentist, setSelectedDentist] = useState(null);
-  const [selectedDate, setSelectedDate] = useState(() => getClinicTodayString());
-  const [selectedSlot, setSelectedSlot] = useState('');
+  const [currentStep, setCurrentStep] = useState(initialStep);
+  const [maxCompletedStep, setMaxCompletedStep] = useState(initialMaxStep);
+
+  const [selectedDentist, setSelectedDentist] = useState(() => prefill?.dentist || null);
+  const [selectedDate, setSelectedDate] = useState(
+    () => prefill?.date || getClinicTodayString()
+  );
+  const [selectedSlot, setSelectedSlot] = useState(() => prefill?.slot || '');
 
   const [availability, setAvailability] = useState(null);
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const [availabilityError, setAvailabilityError] = useState(null);
 
-  const [patientDetails, setPatientDetails] = useState(INITIAL_PATIENT);
+  const [patientDetails, setPatientDetails] = useState(() => ({
+    patientName: user?.name || '',
+    phone: user?.phone || '',
+    reason: '',
+  }));
   const [touched, setTouched] = useState({});
+
+  useEffect(() => {
+    if (user) {
+      setPatientDetails((prev) => ({
+        ...prev,
+        patientName: prev.patientName || user.name || '',
+        phone: prev.phone || user.phone || '',
+      }));
+    }
+  }, [user]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
@@ -190,7 +209,11 @@ export function BookingPage() {
   const handleBookAnother = () => {
     setConfirmedAppointment(null);
     setSelectedSlot('');
-    setPatientDetails(INITIAL_PATIENT);
+    setPatientDetails({
+      patientName: user?.name || '',
+      phone: user?.phone || '',
+      reason: '',
+    });
     setTouched({});
     setSubmitError(null);
     setMaxCompletedStep(0);

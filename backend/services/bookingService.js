@@ -18,6 +18,7 @@ async function createAppointment(
     DentistModel = Dentist,
     AppointmentModel = Appointment,
     nowProvider = () => new Date(),
+    userId = null,
   } = {}
 ) {
   const { dentistId, patientName, phone, reason, appointmentDate, startTime } = payload;
@@ -73,6 +74,7 @@ async function createAppointment(
 
   try {
     const created = await AppointmentModel.create({
+      ...(userId ? { userId } : {}),
       dentistId,
       patientName,
       phone,

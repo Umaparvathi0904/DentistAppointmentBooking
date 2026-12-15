@@ -1,0 +1,94 @@
+.appt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+}
+
+.appt-card--cancelled,
+.appt-card--past {
+  background-color: var(--color-ivory-soft);
+}
+
+.appt-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.appt-card__doctor {
+  font-size: 1.45rem;
+  margin-bottom: 0.2rem;
+}
+
+.appt-card__spec {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  color: var(--color-terracotta);
+  font-weight: 500;
+}
+
+.appt-status {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+}
+
+.appt-status--upcoming {
+  background-color: var(--color-sage-tint);
+  color: var(--color-forest);
+}
+
+.appt-status--past {
+  background-color: var(--color-ivory);
+  border: 1px solid var(--color-border);
+  color: var(--color-muted);
+}
+
+.appt-status--cancelled {
+  background-color: var(--color-terracotta-tint);
+  color: var(--color-terracotta);
+}
+
+.appt-card__schedule {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.appt-card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  color: var(--color-forest);
+}
+
+.appt-card__reason {
+  font-size: 0.9rem;
+  color: var(--color-charcoal);
+}
+
+.appt-card__reason-label {
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.appt-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+}

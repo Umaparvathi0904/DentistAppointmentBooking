@@ -4,6 +4,11 @@ const APPOINTMENT_STATUSES = ['BOOKED', 'CANCELLED'];
 
 const appointmentSchema = new mongoose.Schema(
   {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
     dentistId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Dentist',
@@ -59,6 +64,12 @@ const appointmentSchema = new mongoose.Schema(
 appointmentSchema.index(
   { dentistId: 1, appointmentDate: 1, status: 1, startTime: 1 },
   { name: 'dentist_date_status_time_idx' }
+);
+
+// Fast lookup for authenticated patient's personal appointments and history
+appointmentSchema.index(
+  { userId: 1, appointmentDate: -1, startTime: -1 },
+  { name: 'user_appointments_history_idx' }
 );
 
 // CRITICAL: Database-level concurrency guard preventing double booking.

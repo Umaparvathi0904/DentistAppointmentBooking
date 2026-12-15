@@ -1,4 +1,5 @@
-import { CheckCircle2, CalendarPlus } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CalendarPlus, CheckCircle2, ClipboardList, LayoutDashboard } from 'lucide-react';
 import { formatDisplayDate, formatTime12h } from '../../utils/dateFormat';
 import './BookingConfirmation.css';
 
@@ -48,6 +49,14 @@ export function BookingConfirmation({ appointment, onBookAnother }) {
       </div>
 
       <div className="confirmation-card__footer">
+        <Link to="/dashboard" className="btn btn-secondary">
+          <LayoutDashboard size={16} />
+          Dashboard
+        </Link>
+        <Link to="/my-appointments" className="btn btn-secondary">
+          <ClipboardList size={16} />
+          My Appointments
+        </Link>
         <button type="button" className="btn btn-primary" onClick={onBookAnother}>
           <CalendarPlus size={17} />
           Book Another Appointment

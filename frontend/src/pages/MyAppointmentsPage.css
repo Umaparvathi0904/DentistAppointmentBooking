@@ -1,0 +1,96 @@
+.my-appts-page {
+  padding-top: 3rem;
+  min-height: 70vh;
+}
+
+.my-appts-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding-bottom: 1.75rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.my-appts-head__title {
+  font-size: clamp(2rem, 3.6vw, 2.85rem);
+  margin-top: 0.35rem;
+  margin-bottom: 0.4rem;
+}
+
+.my-appts-head__sub {
+  font-size: 0.96rem;
+  color: var(--color-muted);
+}
+
+.appt-tabs {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(120px, auto));
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  overflow: hidden;
+  margin-bottom: 1.75rem;
+}
+
+.appt-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.25rem;
+  border: none;
+  border-right: 1px solid var(--color-border);
+  background-color: transparent;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.appt-tab:last-child {
+  border-right: none;
+}
+
+.appt-tab--active {
+  background-color: var(--color-forest);
+  color: var(--color-white);
+}
+
+.appt-tab__count {
+  font-size: 0.74rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-ivory);
+  color: var(--color-forest);
+}
+
+.appt-tab--active .appt-tab__count {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: var(--color-white);
+}
+
+.my-appts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 780px) {
+  .my-appts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .appt-tabs {
+    width: 100%;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .appt-tab {
+    padding: 0.7rem 0.5rem;
+    font-size: 0.82rem;
+  }
+}
